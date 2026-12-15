@@ -2,16 +2,35 @@
 
 # Teams Stickers
 
-Local Chromium (Chrome / Edge / Brave) MV3 extension that adds a 🐻 sticker picker to Microsoft Teams Web.
-No build step, no network, everything stays in the extension's IndexedDB.
+Local MV3 extension for Chromium (Chrome / Edge / Brave / Arc) and Firefox (incl. Zen) that adds a 🐻 sticker picker to Microsoft Teams Web.
+No network, everything stays in the extension's IndexedDB.
 
 <p align="center"><img src="docs/picker.png" alt="Sticker picker in Teams" width="360"></p>
 
 ## Install
 
+Run `./build.sh` first — it assembles `dist/chromium` and `dist/firefox` from `shared/` plus the browser-specific folder.
+
+**Chromium**
+
 1. `chrome://extensions` (or `edge://extensions`) → enable **Developer mode**
-2. **Load unpacked** → select this folder
+2. **Load unpacked** → select `dist/chromium`
 3. Click the extension icon → sticker manager opens → import stickers
+
+**Firefox / Zen**
+
+1. `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `dist/firefox/manifest.json`
+2. Click the extension icon → sticker manager opens → import stickers
+
+A temporary add-on is removed on restart. For a permanent install, sign `dist/firefox` as an unlisted add-on
+(`web-ext sign --channel=unlisted`) and install the resulting xpi.
+Firefox inserts stickers through the real clipboard, so it needs clipboard permissions, overwrites what you had copied,
+and cannot insert animated GIFs.
+
+## Layout
+
+- `shared/` — code and icons used by both browsers
+- `chromium/`, `firefox/` — manifest, background script, picker storage access and insert strategy per browser
 
 ## Use
 

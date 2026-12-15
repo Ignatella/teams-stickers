@@ -2,7 +2,7 @@
   if (window.top !== window || document.getElementById('teams-stickers-host')) return;
 
   const SRC = 'wbb-stickers';
-  const EXT_ORIGIN = new URL(chrome.runtime.getURL('')).origin;
+  const EXT_ORIGIN = chrome.runtime.getURL('').replace(/\/$/, '');
   const COMPOSER_SEL = [
     '[data-tid="ckeditor"][contenteditable="true"]',
     '[role="textbox"][contenteditable="true"]',
@@ -96,22 +96,6 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
   }
 
-  function dispatchPaste(el, file) {
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
-  }
-
-  function dispatchDrop(el, file) {
-    const dt = new DataTransfer();
-    dt.items.add(file);
-    const r = el.getBoundingClientRect();
-    const opts = { dataTransfer: dt, bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 10 };
-    el.dispatchEvent(new DragEvent('dragenter', opts));
-    el.dispatchEvent(new DragEvent('dragover', opts));
-    el.dispatchEvent(new DragEvent('drop', opts));
-  }
-
   function composerArea(el) {
     let a = el;
     for (let i = 0; i < 3 && a.parentElement; i++) a = a.parentElement;
@@ -149,7 +133,7 @@
     toggle(false);
     if (el) {
       el.focus();
-      if ((await attempt(el, file, dispatchPaste)) || (await attempt(el, file, dispatchDrop))) return;
+      if (await platformInsert(el, file, blob, { attempt, copyToClipboard })) return;
     }
     if (await copyToClipboard(blob)) toast('Sticker copied — press Ctrl+V in the message box');
     else toast(el ? 'Could not insert sticker' : 'Click into a message box first');

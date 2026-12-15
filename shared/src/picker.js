@@ -1,4 +1,4 @@
-import { listStickers, updateSticker } from './db.js';
+import { listStickers, updateSticker } from './store.js';
 import { toInsertable } from './image.js';
 
 const SRC = 'wbb-stickers';
